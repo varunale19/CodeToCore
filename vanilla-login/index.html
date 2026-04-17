@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Preparation Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Syne:wght@800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="container">
+        <!-- Left Panel: Branding & Information -->
+        <div class="left-panel">
+            <div class="tagline">Your placement companion</div>
+            <h1 class="hero-heading">
+                Interview Ready.<br>
+                <span class="gradient-text">From Code</span><br>
+                to Concepts.
+            </h1>
+            
+            <div class="features-list">
+                <div class="feature-card">
+                    <div class="dot dot-orange"></div>
+                    <p class="feature-text">
+                        <b>One platform. Everything you need</b> — from cracking <b>DSA rounds</b> to acing <b>core subject interviews</b>, all in one focused space.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="dot dot-purple"></div>
+                    <p class="feature-text">
+                        <b>Practice</b> the most asked <b>Data Structures & Algorithm</b> problems handpicked from <b>real tech interview experiences</b>.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="dot dot-teal"></div>
+                    <p class="feature-text">
+                        <b>Challenge yourself</b> with MCQ exams on <b>OS, DBMS, Networks & OOPs</b> — designed to mirror <b>actual interview question patterns</b>.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="dot dot-pink"></div>
+                    <p class="feature-text">
+                        <b>Know where you stand</b>, fix <b>what's weak</b>, and show up to every interview <b>sharp, confident, and fully prepared</b>.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Login/Signup Card -->
+        <div class="right-panel">
+            <div class="login-card" id="login-card">
+                <div class="top-accent"></div>
+                
+                <div class="tab-switcher">
+                    <button class="tab-btn active" data-tab="signin">Sign In</button>
+                    <button class="tab-btn" data-tab="signup">Sign Up</button>
+                </div>
+
+                <!-- Sign In Form -->
+                <div id="signin-form" class="form-container active">
+                    <form onsubmit="event.preventDefault();">
+                        <div class="input-group">
+                            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <input type="text" placeholder="Username" required>
+                        </div>
+                        <div class="input-group">
+                            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <input type="password" placeholder="Password" required>
+                        </div>
+                        <a href="#" class="forgot-password">Forgot password?</a>
+                        <button type="submit" class="gradient-btn">Sign In &rarr;</button>
+                        <div class="bottom-note">
+                            Don't have an account? <span class="switch-link" data-switch="signup">Sign Up</span>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Sign Up Form -->
+                <div id="signup-form" class="form-container">
+                    <form onsubmit="event.preventDefault();">
+                        <div class="input-group">
+                            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <input type="text" placeholder="Full Name" required>
+                        </div>
+                        <div class="input-group">
+                            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            <input type="email" placeholder="Email" required>
+                        </div>
+                        <div class="input-group">
+                            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <input type="password" placeholder="Password" required>
+                        </div>
+                        <button type="submit" class="gradient-btn">Create Account &rarr;</button>
+                        <div class="bottom-note">
+                            Already have an account? <span class="switch-link" data-switch="signin">Sign In</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
