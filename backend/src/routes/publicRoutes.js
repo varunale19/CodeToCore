@@ -36,7 +36,7 @@ router.get("/topics/:subject", async (req, res) => {
     const topicsData = topicsAgg.map(t => {
       totalQuestions += t.qCount;
       return {
-        name: t._id,
+        name: t._id || "General Topics",
         qCount: t.qCount,
         time: `~${Math.ceil(t.qCount * 1.2)} min`
       };

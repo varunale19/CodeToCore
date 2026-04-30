@@ -247,7 +247,7 @@ body.light-theme canvas { opacity: 0.08; }
 .topic-page-container {
   max-width: 900px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 100px 20px 40px !important;
   position: relative;
   z-index: 10;
 }

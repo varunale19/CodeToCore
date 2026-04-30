@@ -55,13 +55,25 @@ export default function LoginPage() {
     }
     
     try {
+      // Register the user
       const { data } = await api.post("/auth/register", { 
         username: form.username,
         password: form.password
       });
-      setMessage(`${data.message}. Please login now.`);
-      setMode("signin");
-      setForm({ username: form.username, password: "", confirmPassword: "" });
+      
+      // Auto-login after successful registration
+      const loginData = await api.post("/auth/login", { 
+        username: form.username, 
+        password: form.password 
+      });
+      
+      // Store token and user info
+      localStorage.setItem("token", loginData.data.token);
+      localStorage.setItem("user", JSON.stringify(loginData.data.user));
+      
+      // Redirect to appropriate dashboard
+      if (loginData.data.user.role === "admin") navigate("/admin");
+      else navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed");
     }

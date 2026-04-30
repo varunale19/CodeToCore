@@ -136,6 +136,7 @@ export default function SubjectTopicsPage() {
   };
 
   const isCompleteCard = (name) => {
+    if (!name || typeof name !== 'string') return false;
     return name.includes("Complete");
   };
 
@@ -174,10 +175,13 @@ export default function SubjectTopicsPage() {
 
         {/* TOPICS GRID */}
         <div className="topics-grid">
-          {topics.map((topicItem, i) => {
-            const topic = topicItem.name || topicItem._id || topicItem;
-            const completeClass = isCompleteCard(topic) ? " complete-card" : "";
-            const progPct = isCompleteCard(topic) ? 0 : Math.floor(Math.random() * 80); // mock progress
+          {topics
+            .filter(topicItem => {
+              const topic = topicItem.name || topicItem._id || "General Topics";
+              return !isCompleteCard(topic);
+            })
+            .map((topicItem, i) => {
+            const topic = topicItem.name || topicItem._id || "General Topics";
             const icon = ICON_MAP[topic] || ICON_MAP['default'];
             const tags = TAGS_MAP[topic] || ['Core', 'Practice', 'Questions'];
             const desc = DESC_MAP[topic] || `Master the concepts of ${topic} for better interview readiness.`;
@@ -186,30 +190,17 @@ export default function SubjectTopicsPage() {
               : (META_MAP[topic] || { q: 10, time: '~10 min' });
 
             return (
-              <div key={topic} className={`topic-card${completeClass}`} onClick={() => setSelectedTopic(topicItem)}>
+              <div key={topic} className="topic-card" onClick={() => setSelectedTopic(topicItem)}>
                 <div className="inner-glow"></div>
                 <div className="card-top">
                   <div className="icon-wrap">{icon}</div>
                   <div>
-                    {isCompleteCard(topic) && <div className="full-exam-badge">⚡ Full Exam</div>}
                     <div className="topic-name">{topic}</div>
                     <div className="topic-desc">{desc}</div>
                   </div>
                   <div className="topic-tags">
                     {tags.map((t, idx) => <span key={idx} className="ttag">{t}</span>)}
                   </div>
-                  
-                  {isCompleteCard(topic) ? (
-                    <div className="prog-bar-wrap">
-                      <div className="prog-label-row"><span>Best Score</span><strong>0%</strong></div>
-                      <div className="prog-track"><div className="prog-fill" style={{ width: `0%` }}></div></div>
-                    </div>
-                  ) : (
-                    <div className="prog-bar-wrap">
-                      <div className="prog-label-row"><span>Progress</span><strong>{progPct}%</strong></div>
-                      <div className="prog-track"><div className="prog-fill" style={{ width: `${progPct}%` }}></div></div>
-                    </div>
-                  )}
                 </div>
                 
                 <div className="card-footer">

@@ -33,7 +33,7 @@ export default function SubjectsPage() {
       try {
         const [subRes, examRes] = await Promise.all([
           api.get("/public/subjects"),
-          api.get("/user/exam-history").catch(() => ({ data: [] }))
+          api.get("/exam/history").catch(() => ({ data: [] }))
         ]);
         
         const subjectsData = subRes.data || [];

@@ -88,7 +88,7 @@ export default function Navbar() {
     <>
       <nav className={`custom-nav ${isDarkPage ? 'nav-seamless-dark' : ''}`}>
         <div className="custom-nav-logo" onClick={() => navigate("/dashboard")}>
-          <span className="nav-logo-dot"></span>CodeToCore
+          <span className="nav-logo-dot"></span><span className="grad">CodeToCore</span>
         </div>
 
         <div className="nav-center-pills">

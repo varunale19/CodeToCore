@@ -4,6 +4,7 @@ const DsaQuestion = require("../models/DsaQuestion");
 const ExamQuestion = require("../models/ExamQuestion");
 const ExamConfig = require("../models/ExamConfig");
 const Subject = require("../models/Subject");
+const UserSubjectAttempt = require("../models/UserSubjectAttempt");
 const { auth, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
@@ -272,6 +273,88 @@ router.delete("/exam-questions/:id", async (req, res) => {
     return res.json({ message: "Question deleted successfully" });
   } catch (error) {
     return res.status(400).json({ message: "Failed to delete question", error: error.message });
+  }
+});
+
+// Analytics API endpoints
+router.get("/analytics/user-counts", async (req, res) => {
+  try {
+    // Get all subjects
+    const subjects = await Subject.find();
+    
+    // Get user subject attempts grouped by subject
+    const subjectAttempts = await UserSubjectAttempt.aggregate([
+      {
+        $group: {
+          _id: "$subjectId",
+          subjectName: { $first: "$subjectName" },
+          userCount: { $sum: 1 }
+        }
+      }
+    ]);
+    
+    // Create subjects object with user counts
+    const subjectsData = {};
+    subjects.forEach(subject => {
+      const attempt = subjectAttempts.find(a => a._id.toString() === subject._id.toString());
+      subjectsData[subject.name] = attempt ? attempt.userCount : 0;
+    });
+    
+    // Get total unique users
+    const totalUsers = await UserSubjectAttempt.distinct("userId");
+    
+    return res.json({
+      subjects: subjectsData,
+      topics: {}, // Can be implemented later for topic-wise analytics
+      totalUsers: totalUsers.length
+    });
+  } catch (error) {
+    console.error("Analytics error:", error);
+    return res.status(500).json({ message: "Failed to fetch analytics", error: error.message });
+  }
+});
+
+// Track user subject attempt
+router.post("/analytics/track-attempt", async (req, res) => {
+  try {
+    const { userId, subjectId, subjectName, topicId } = req.body;
+    
+    if (!userId || !subjectId || !subjectName) {
+      return res.status(400).json({ message: "userId, subjectId, and subjectName are required" });
+    }
+    
+    // Check if user has already attempted this subject
+    let attempt = await UserSubjectAttempt.findOne({ userId, subjectId });
+    
+    if (attempt) {
+      // Update existing attempt
+      attempt.lastAttemptAt = new Date();
+      attempt.totalAttempts += 1;
+      
+      // Add topic if not already tracked
+      if (topicId && !attempt.topicsAttempted.includes(topicId)) {
+        attempt.topicsAttempted.push(topicId);
+      }
+      
+      await attempt.save();
+    } else {
+      // Create new attempt record
+      attempt = await UserSubjectAttempt.create({
+        userId,
+        subjectId,
+        subjectName,
+        topicsAttempted: topicId ? [topicId] : [],
+        totalAttempts: 1
+      });
+    }
+    
+    return res.json({ 
+      message: "Attempt tracked successfully",
+      isFirstAttempt: attempt.totalAttempts === 1
+    });
+  } catch (error) {
+    console.error("Track attempt error:", error);
+    return res.status(500).json({ message: "Failed to track attempt", error: error.message });
   }
 });
 

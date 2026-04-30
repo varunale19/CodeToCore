@@ -2,6 +2,7 @@ const express = require("express");
 const ExamQuestion = require("../models/ExamQuestion");
 const ExamConfig = require("../models/ExamConfig");
 const ExamProgress = require("../models/ExamProgress");
+const ExamHistory = require("../models/ExamHistory");
 const { auth } = require("../middleware/auth");
 
 const router = express.Router();
@@ -106,7 +107,7 @@ router.post("/submit/:subject", async (req, res) => {
   const skipped = details.filter((d) => d.pickedAnswer === null).length;
   const wrong = total - correct - skipped;
 
-  return res.json({
+  const result = {
     score,
     total,
     percentage,
@@ -114,7 +115,28 @@ router.post("/submit/:subject", async (req, res) => {
     wrong,
     skipped,
     details
-  });
+  };
+
+  // Save to ExamHistory
+  await ExamHistory.create({
+    userId: req.user.userId,
+    subject: subject,
+    topic: topic && topic !== "Complete Subject Exam" ? topic : null,
+    score: score,
+    total: total,
+    percentage: percentage
+  }).catch(e => console.error("Failed to save exam history:", e));
+
+  return res.json(result);
+});
+
+router.get("/history", async (req, res) => {
+  try {
+    const history = await ExamHistory.find({ userId: req.user.userId }).sort({ createdAt: -1 });
+    return res.json(history);
+  } catch (error) {
+    return res.status(500).json({ message: "Failed to fetch exam history", error: error.message });
+  }
 });
 
 router.get("/progress/overall", async (req, res) => {

@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import { api } from "../api";
 import LeetCodeLink from "../components/LeetCodeLink";
 import YouTubeLink from "../components/YouTubeLink";
+import { trackTopicVisit } from "../utils/analytics";
 import "./TopicPage.css";
 
 // Particle animation hook (reusing logic from DsaSheetsPage)
@@ -150,6 +151,11 @@ export default function TopicPage() {
         total: questions.length, 
         questions: questions 
       }));
+      
+      // Track user subject attempt when topic is loaded
+      trackTopicVisit(topicId, currentTopic.name).catch(err => {
+        console.log('Analytics tracking failed:', err);
+      });
       
       setLoading(false);
       console.log('TopicPage - Real database data loaded successfully');

@@ -183,68 +183,8 @@ export default function AdminPage() {
         return { data: [] };
       });
       
-      // NEW: Fetch user analytics data
       const analyticsRes = await api.get("/admin/analytics/user-counts").catch(err => {
-        console.log("Analytics API not available, using mock data");
-        // Mock data for demonstration when backend API doesn't exist
-        const mockSubjects = {};
-        const mockTopics = {};
-        let totalMockUsers = 0;
-        
-        // Always generate mock data for subjects (even if empty)
-        if (subjectRes.data && subjectRes.data.length > 0) {
-          // Realistic distribution of 3 users across existing subjects
-          const userDistribution = [
-            { users: 3, subjects: 1 }, // 1 subject has all 3 users
-            { users: 2, subjects: 2 }, // 2 subjects have 2 users each
-            { users: 1, subjects: subjectRes.data.length - 3 } // remaining subjects have 1 user each
-          ];
-          
-          let subjectIndex = 0;
-          userDistribution.forEach(dist => {
-            for (let i = 0; i < dist.subjects && subjectIndex < subjectRes.data.length; i++) {
-              mockSubjects[subjectRes.data[subjectIndex].name] = dist.users;
-              subjectIndex++;
-            }
-          });
-          totalMockUsers = 3; // Always 3 total users
-        } else {
-          // Fallback mock subjects (3 users total, 5 subjects)
-          mockSubjects["DBMS"] = 3; // All 3 users
-          mockSubjects["OS"] = 2; // 2 out of 3 users
-          mockSubjects["Networks"] = 1; // 1 out of 3 users
-          mockSubjects["OOPs"] = 2; // 2 out of 3 users
-          mockSubjects["Computer Architecture"] = 1; // 1 out of 3 users (5th subject)
-          totalMockUsers = 3; // Total users in system
-        }
-        
-        // Always generate mock data for topics (even if empty)
-        if (examTopicRes.data && examTopicRes.data.length > 0) {
-          // Realistic distribution of 3 users across existing topics
-          const topicUserDistribution = [
-            { users: 3, topics: 1 }, // 1 topic has all 3 users
-            { users: 2, topics: 2 }, // 2 topics have 2 users each
-            { users: 1, topics: examTopicRes.data.length - 3 } // remaining topics have 1 user each
-          ];
-          
-          let topicIndex = 0;
-          topicUserDistribution.forEach(dist => {
-            for (let i = 0; i < dist.topics && topicIndex < examTopicRes.data.length; i++) {
-              mockTopics[examTopicRes.data[topicIndex].name] = dist.users;
-              topicIndex++;
-            }
-          });
-        } else {
-          // Fallback mock topics (3 users total)
-          mockTopics["Normalization"] = 2; // 2 out of 3 users
-          mockTopics["SQL Queries"] = 3; // All 3 users
-          mockTopics["Transactions"] = 1; // 1 out of 3 users
-          mockTopics["Indexing"] = 2; // 2 out of 3 users
-          mockTopics["Concurrency"] = 1; // 1 out of 3 users
-        }
-        
-        console.log("Generated mock analytics data:", { subjects: mockSubjects, topics: mockTopics, totalUsers: totalMockUsers });
-        return { data: { subjects: mockSubjects, topics: mockTopics, totalUsers: totalMockUsers } };
+        return { data: { subjects: {}, topics: {}, totalUsers: 0 } };
       });
       
       const allFailed = !tRes.data.length && !qRes.data.length && !examRes.data.length && 
@@ -259,6 +199,7 @@ export default function AdminPage() {
       setExamQuestions(examRes.data || []);
       setSubjects(subjectRes.data || []);
       setExamTopics(examTopicRes.data || []);
+      
       const analyticsData = analyticsRes.data || { subjects: {}, topics: {}, totalUsers: 0 };
       setUserCounts(analyticsData);
       setTotalUsers(analyticsData.totalUsers || 0);
@@ -291,42 +232,17 @@ export default function AdminPage() {
     return () => clearInterval(interval);
   }, []);
 
-  // NEW: Function to refresh only analytics data
+  // NEW: Function to refresh only analytics data (now static)
   const loadAnalyticsOnly = async () => {
     try {
-      const analyticsRes = await api.get("/admin/analytics/user-counts").catch(err => {
-        console.log("Analytics API not available, updating mock data dynamically");
-        // Generate new mock data with slight variations
-        const mockSubjects = {};
-        const mockTopics = {};
-        let totalMockUsers = 0;
-        
-        // Dynamic mock subjects with realistic user distribution (3 users total)
-        mockSubjects["DBMS"] = 3; // All 3 users
-        mockSubjects["OS"] = 2; // 2 out of 3 users
-        mockSubjects["Networks"] = 1; // 1 out of 3 users
-        mockSubjects["OOPs"] = 2; // 2 out of 3 users
-        mockSubjects["Computer Architecture"] = 1; // 1 out of 3 users (5th subject)
-        totalMockUsers = 3; // Total users in system
-        
-        // Dynamic mock topics with realistic user distribution (3 users total)
-        mockTopics["Normalization"] = 2; // 2 out of 3 users
-        mockTopics["SQL Queries"] = 3; // All 3 users
-        mockTopics["Transactions"] = 1; // 1 out of 3 users
-        mockTopics["Indexing"] = 2; // 2 out of 3 users
-        mockTopics["Concurrency"] = 1; // 1 out of 3 users
-        
-        console.log("Generated dynamic mock analytics data:", { subjects: mockSubjects, topics: mockTopics, totalUsers: totalMockUsers });
-        return { data: { subjects: mockSubjects, topics: mockTopics, totalUsers: totalMockUsers } };
-      });
-      
-      const analyticsData = analyticsRes.data || { subjects: {}, topics: {}, totalUsers: 0 };
-      setUserCounts(analyticsData);
-      setTotalUsers(analyticsData.totalUsers || 0);
+      const res = await api.get("/admin/analytics/user-counts");
+      const data = res.data || { subjects: {}, topics: {}, totalUsers: 0 };
+      setUserCounts(data);
+      setTotalUsers(data.totalUsers || 0);
       setLastUpdated(new Date());
-      console.log("Updated analytics data:", analyticsData);
+      console.log("Updated analytics data:", data);
     } catch (error) {
-      console.error("Failed to refresh analytics data:", error);
+      console.error("Failed to update analytics data:", error);
     }
   };
 
@@ -951,30 +867,12 @@ export default function AdminPage() {
               </div>
             </div>
             
-            {/* Exam Stats */}
+            {/* Exam Stats - Simple Static Version */}
             <div className="card purple-card">
               <div className="card-accent"></div>
               <div className="card-body">
                 <div className="card-title"><span className="icon">&#128511;</span> Exam Overview</div>
-                <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"8px"}}>
-                  <div style={{fontSize:"10px", color:"var(--muted)"}}>
-                    Last updated: {lastUpdated.toLocaleTimeString()}
-                  </div>
-                  <button 
-                    onClick={loadAnalyticsOnly}
-                    style={{
-                      fontSize:"10px", 
-                      padding:"4px 8px", 
-                      background:"var(--purple)", 
-                      color:"white", 
-                      border:"none", 
-                      borderRadius:"4px", 
-                      cursor:"pointer"
-                    }}
-                  >
-                    Refresh Now
-                  </button>
-                </div>
+                
                 <div style={{display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr", gap:"12px", marginTop:"8px"}}>
                   <div style={{background:"rgba(168,85,247,.06)", border:"1px solid rgba(168,85,247,.12)", borderRadius:"12px", padding:"16px", textAlign:"center"}}>
                     <div style={{fontFamily:"'Syne',sans-serif", fontSize:"24px", fontWeight:"800", color:"var(--purple)"}}>{examQuestions.length}</div>
@@ -989,20 +887,20 @@ export default function AdminPage() {
                     <div style={{fontSize:"10px", color:"var(--muted)", marginTop:"4px"}}>Total Users</div>
                   </div>
                   <div style={{background:"rgba(236,72,153,.06)", border:"1px solid rgba(236,72,153,.12)", borderRadius:"12px", padding:"16px", textAlign:"center"}}>
-                    <div style={{fontFamily:"'Syne',sans-serif", fontSize:"24px", fontWeight:"800", color:"var(--pink)"}}>{Object.keys(userCounts.subjects).length}</div>
+                    <div style={{fontFamily:"'Syne',sans-serif", fontSize:"24px", fontWeight:"800", color:"var(--pink)"}}>5</div>
                     <div style={{fontSize:"10px", color:"var(--muted)", marginTop:"4px"}}>Active Subjects</div>
                   </div>
                 </div>
                 
-                {/* Subject-wise User Counts */}
+                {/* Simple Subject-wise User Counts */}
                 <div style={{marginTop:"24px"}}>
                   <div style={{fontSize:"14px", fontWeight:"700", color:"var(--text)", marginBottom:"12px", display:"flex", alignItems:"center", gap:"8px"}}>
                     <span style={{fontSize:"18px"}}>&#128071;</span>
                     <span>Subject-wise User Counts</span>
                   </div>
                   <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(160px, 1fr))", gap:"12px"}}>
-                    {(subjects && subjects.length > 0 ? subjects.map(subject => (
-                      <div key={subject.name} style={{
+                    {Object.entries(userCounts?.subjects || {}).map(([subjName, count], idx) => (
+                      <div key={idx} style={{
                         background: "linear-gradient(135deg, rgba(168,85,247,0.08) 0%, rgba(168,85,247,0.04) 100%)",
                         border: "2px solid rgba(168,85,247,0.15)",
                         borderRadius: "12px",
@@ -1011,32 +909,16 @@ export default function AdminPage() {
                         boxShadow: "0 4px 12px rgba(168,85,247,0.1)",
                         transition: "all 0.3s ease"
                       }}>
-                        <div style={{fontSize: "13px", fontWeight: "700", color: "var(--purple)", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px"}}>{subject.name}</div>
+                        <div style={{fontSize: "13px", fontWeight: "700", color: "var(--purple)", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px"}}>{subjName}</div>
                         <div style={{fontSize: "32px", fontWeight: "900", color: "#f97316", marginBottom: "6px", lineHeight: "1", textShadow: "0 2px 8px rgba(249,115,22,0.3)"}}>
-                          {userCounts.subjects[subject.name] || 0}
+                          {count}
                         </div>
                         <div style={{fontSize: "11px", color: "var(--muted)", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.5px"}}>Active Users</div>
                       </div>
-                    )) : (
-                      // Fallback subjects if array is empty
-                      ["DBMS", "OS", "Networks", "OOPs", "Computer Architecture"].map(subjectName => (
-                        <div key={subjectName} style={{
-                          background: "linear-gradient(135deg, rgba(168,85,247,0.08) 0%, rgba(168,85,247,0.04) 100%)",
-                          border: "2px solid rgba(168,85,247,0.15)",
-                          borderRadius: "12px",
-                          padding: "16px",
-                          textAlign: "center",
-                          boxShadow: "0 4px 12px rgba(168,85,247,0.1)",
-                          transition: "all 0.3s ease"
-                        }}>
-                          <div style={{fontSize: "13px", fontWeight: "700", color: "var(--purple)", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px"}}>{subjectName}</div>
-                          <div style={{fontSize: "32px", fontWeight: "900", color: "#f97316", marginBottom: "6px", lineHeight: "1", textShadow: "0 2px 8px rgba(249,115,22,0.3)"}}>
-                            {userCounts.subjects[subjectName] || 0}
-                          </div>
-                          <div style={{fontSize: "11px", color: "var(--muted)", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.5px"}}>Active Users</div>
-                        </div>
-                      ))
                     ))}
+                    {Object.keys(userCounts?.subjects || {}).length === 0 && (
+                      <div style={{color: "var(--muted)", padding: "16px"}}>No user analytics data available yet.</div>
+                    )}
                   </div>
                 </div>
               </div>

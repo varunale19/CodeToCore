@@ -40,6 +40,15 @@ strong, b {
 /* NEVER USE THESE — invisible on projector */
 /* #374151, #4b5563, #6b7280, #9ca3af on body text */
 
+/* Gradient text styles */
+.custom-nav-logo .grad {
+  background: linear-gradient(90deg, #f97316, #ec4899, #a855f7) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+
 /* custom-nav overrides */
 .custom-nav {
   display: flex;
@@ -47,8 +56,7 @@ strong, b {
   justify-content: space-between;
   padding: 18px 40px;
   border-bottom: 1px solid rgba(255,255,255,0.08); /* --border */
-  backdrop-filter: blur(12px);
-  background: rgba(0,0,0,0.6);
+  background: #000000;
   position: sticky;
   top: 0;
   z-index: 50;
@@ -57,9 +65,8 @@ strong, b {
 
 /* White Theme Navbar */
 body.light-theme .custom-nav {
-  background: rgba(255,255,255,0.95);
+  background: #ffffff;
   border-bottom: 1px solid rgba(0,0,0,0.1);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
 }
 
 .custom-nav.nav-seamless-dark {

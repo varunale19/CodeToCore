@@ -251,9 +251,9 @@ body.light-theme canvas {
   font-family: "NumbersOnly", 'Space Grotesk', sans-serif;
   color: #e2e8f0;
   min-height: 100vh;
-  margin: -32px;
-  /* Pull into boundaries if Navbar has default margins */
-  padding: 32px;
+  margin: 0 !important;
+  padding: 32px !important;
+  padding-top: 112px !important;
   position: relative;
   overflow-x: hidden;
 }
@@ -266,7 +266,10 @@ body.light-theme .dashboard-shell-page {
 
 #dashboard-canvas {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 0;
   pointer-events: none;
 }
@@ -280,7 +283,7 @@ body.light-theme .dashboard-shell-page {
 
 /* HERO */
 .dashboard-content-shell .hero {
-  padding: 90px 40px 50px;
+  padding: 20px 40px 50px;
   text-align: center;
   animation: fadeUp .7s ease both;
 }
@@ -314,10 +317,11 @@ body.light-theme .dashboard-content-shell .hero h1 {
 }
 
 .dashboard-content-shell .hero h1 .grad {
-  background: linear-gradient(90deg, var(--dashboard-orange), var(--dashboard-pink), var(--dashboard-purple));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  background: linear-gradient(90deg, var(--dashboard-orange), var(--dashboard-pink), var(--dashboard-purple)) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
 }
 
 .dashboard-content-shell .hero-sub {

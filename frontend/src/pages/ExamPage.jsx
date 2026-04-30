@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
+import { trackSubjectAttempt } from "../utils/analytics";
 import "./ExamPage.css";
 
 const DEFAULT_QUESTION_SECONDS = 20;
@@ -171,6 +172,21 @@ export default function ExamPage() {
       topic: decodedTopic && decodedTopic !== "Complete Subject Exam" ? decodedTopic : null
     });
     setResult(data);
+    
+    // Track the analytics attempt exactly when the exam finishes
+    try {
+      const subjectsResponse = await api.get('/public/subjects');
+      const subjects = subjectsResponse.data || [];
+      const currentSubject = subjects.find(s => s.name === decodedSubject);
+      
+      if (currentSubject) {
+        trackSubjectAttempt(currentSubject._id, currentSubject.name).catch(err => {
+          console.log('Analytics tracking failed:', err);
+        });
+      }
+    } catch (error) {
+      console.error("Failed to fetch subject ID for tracking", error);
+    }
   };
 
   const requestSubmit = () => {

@@ -187,7 +187,7 @@ body.light-theme canvas { opacity: 0.08; }
 .dsa-sheets-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 100px 24px 40px;
+  padding: 100px 24px 40px !important;
   position: relative;
   z-index: 10;
 }
